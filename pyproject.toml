@@ -1,0 +1,9 @@
+[project]
+name = "kg-sandbox"
+version = "0.1.0"
+description = "Hands-on knowledge graph sandbox: RDF/OWL, SHACL, SPARQL, Neo4j, entity resolution and LLM extraction on public data"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "rdflib>=7.6.0",
+]
