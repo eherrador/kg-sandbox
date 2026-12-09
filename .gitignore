@@ -14,3 +14,6 @@ wheels/
 data/raw/*
 !data/raw/.gitkeep
 *.log
+
+# Generated lab outputs
+labs/*/out/

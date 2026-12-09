@@ -1,0 +1,21 @@
+# Lab 1 — Source B: a separate "vendor risk register", written by another
+# team that never saw data.ttl. It reuses the same IRI for Nimbus Cloud,
+# but it has its own, different IRI for Pixel Ads.
+
+@prefix ex:   <https://example.org/kg/schema#> .
+@prefix id:   <https://example.org/kg/id/> .
+@prefix vr:   <https://vendors.example.net/v/> .
+@prefix risk: <https://vendors.example.net/schema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Same IRI as in data.ttl -> merges automatically, no join key needed.
+id:NimbusCloud rdfs:label "Nimbus Cloud"@en ;
+    risk:country "US" ;
+    risk:certification "ISO 27001" , "SOC 2 Type II" ;
+    risk:riskTier "low" .
+
+# Same real-world company as id:PixelAds, but a different IRI.
+# RDF will treat these as two unrelated nodes (Lab 5: entity resolution).
+vr:00042 rdfs:label "PixelAds Ltd."@en ;
+    risk:country "IE" ;
+    risk:riskTier "high" .

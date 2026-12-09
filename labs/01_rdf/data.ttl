@@ -1,0 +1,52 @@
+# Lab 1 — instance data: 3 fictional companies, their systems and the
+# data categories they handle. Source A: an internal "data inventory".
+# Every node is an IRI except the addresses, which are blank nodes.
+
+@prefix ex:   <https://example.org/kg/schema#> .
+@prefix id:   <https://example.org/kg/id/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------- Organizations ----------
+id:AlderRetail a ex:Organization ;
+    rdfs:label "Alder Retail"@en , "Alder Comercio"@es ;   # language-tagged literals
+    ex:foundedIn "2009"^^xsd:gYear ;                         # typed literal
+    ex:headquarters [ ex:city "Lyon" ; ex:country "FR" ] ;   # blank node
+    ex:operates id:AlderShop , id:AlderCRM ;
+    ex:sharesDataWith id:PixelAds , id:NimbusCloud .
+
+id:BirchHealth a ex:Organization ;
+    rdfs:label "Birch Health"@en ;
+    ex:foundedIn "2015"^^xsd:gYear ;
+    ex:operates id:BirchEHR , id:BirchBilling ;
+    ex:sharesDataWith id:NimbusCloud .
+
+id:CedarBank a ex:Organization ;
+    rdfs:label "Cedar Bank"@en ;
+    ex:foundedIn "1998"^^xsd:gYear ;
+    ex:operates id:CedarCore , id:CedarFraud .
+
+# Third parties. Note: NimbusCloud is NOT typed here on purpose;
+# its type will be *inferred* from the range of ex:sharesDataWith.
+id:PixelAds a ex:ThirdParty ; rdfs:label "Pixel Ads"@en .
+
+# ---------- Systems ----------
+id:AlderShop    ex:processes id:Email , id:PostalAddress , id:PaymentCard ; ex:usedFor id:Sales .
+id:AlderCRM     ex:processes id:Email , id:BrowsingHistory ; ex:usedFor id:Marketing ;
+                ex:hostedBy id:NimbusCloud .
+id:BirchEHR     ex:processes id:HealthRecord , id:PostalAddress ; ex:usedFor id:Treatment ;
+                ex:hostedBy id:NimbusCloud .
+id:BirchBilling ex:processes id:PaymentCard ; ex:usedFor id:Billing .
+id:CedarCore    ex:processes id:PaymentCard , id:PostalAddress ; ex:usedFor id:Billing .
+id:CedarFraud   ex:processes id:PaymentCard , id:BrowsingHistory ; ex:usedFor id:FraudDetection .
+
+# ---------- Data categories (a tiny taxonomy) ----------
+id:Email           a ex:PersonalDataCategory ; rdfs:label "Email address"@en .
+id:PostalAddress   a ex:PersonalDataCategory ; rdfs:label "Postal address"@en .
+id:BrowsingHistory a ex:PersonalDataCategory ; rdfs:label "Browsing history"@en .
+id:PaymentCard     a ex:SensitiveDataCategory ; rdfs:label "Payment card"@en .
+id:HealthRecord    a ex:SensitiveDataCategory ; rdfs:label "Health record"@en .
+
+# ---------- Purposes ----------
+id:Sales a ex:Purpose . id:Marketing a ex:Purpose . id:Treatment a ex:Purpose .
+id:Billing a ex:Purpose . id:FraudDetection a ex:Purpose .

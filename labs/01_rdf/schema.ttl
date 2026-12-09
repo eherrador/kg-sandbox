@@ -1,0 +1,30 @@
+# Lab 1 — a minimal RDFS vocabulary for data governance.
+# RDFS only describes classes and properties; it does not constrain data
+# (that is SHACL, Lab 3) and it is far less expressive than OWL (Lab 2).
+
+@prefix ex:   <https://example.org/kg/schema#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------- Classes ----------
+ex:Organization          a rdfs:Class ; rdfs:label "Organization"@en .
+ex:ThirdParty            a rdfs:Class ; rdfs:subClassOf ex:Organization ;
+                         rdfs:label "Third party"@en ;
+                         rdfs:comment "An organization that receives data from another one."@en .
+ex:System                a rdfs:Class ; rdfs:label "System"@en .
+ex:DataCategory          a rdfs:Class ; rdfs:label "Data category"@en .
+ex:PersonalDataCategory  a rdfs:Class ; rdfs:subClassOf ex:DataCategory ;
+                         rdfs:label "Personal data category"@en .
+ex:SensitiveDataCategory a rdfs:Class ; rdfs:subClassOf ex:PersonalDataCategory ;
+                         rdfs:label "Sensitive data category"@en .
+ex:Purpose               a rdfs:Class ; rdfs:label "Purpose"@en .
+
+# ---------- Properties ----------
+ex:operates       a rdf:Property ; rdfs:domain ex:Organization ; rdfs:range ex:System .
+ex:processes      a rdf:Property ; rdfs:domain ex:System       ; rdfs:range ex:DataCategory .
+ex:usedFor        a rdf:Property ; rdfs:domain ex:System       ; rdfs:range ex:Purpose .
+ex:sharesDataWith a rdf:Property ; rdfs:domain ex:Organization ; rdfs:range ex:ThirdParty .
+ex:hostedBy       a rdf:Property ; rdfs:domain ex:System       ; rdfs:range ex:Organization .
+ex:foundedIn      a rdf:Property ; rdfs:range xsd:gYear .
+ex:headquarters   a rdf:Property ; rdfs:comment "Points to a (blank-node) address."@en .
