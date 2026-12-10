@@ -1,0 +1,56 @@
+# Lab 2 — instance data for the governance ontology (ontology/governance.ttl).
+# Same fictional companies as Lab 1, now with data assets, policies and DPV
+# terms instead of home-made categories and purposes.
+# Only facts are asserted here; every class below that starts with
+# "Sensitive", "Externally", "HighRisk" or "DataSeller" must be inferred.
+
+@prefix gov: <https://example.org/kg/gov#> .
+@prefix id:  <https://example.org/kg/id/> .
+@prefix dpv: <https://w3id.org/dpv/owl#> .
+@prefix pd:  <https://w3id.org/dpv/pd/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ---------- Organizations and third parties ----------
+id:AlderRetail a gov:Organization ; rdfs:label "Alder Retail"@en ;
+    gov:operates id:AlderShop , id:AlderCRM ;
+    gov:sharesDataWith id:PixelAds , id:QuillAnalytics .
+
+id:BirchHealth a gov:Organization ; rdfs:label "Birch Health"@en ;
+    gov:operates id:BirchEHR , id:BirchBilling ;
+    gov:sharesDataWith id:NimbusCloud .
+
+id:CedarBank a gov:Organization ; rdfs:label "Cedar Bank"@en ;
+    gov:operates id:CedarCore , id:CedarFraud .
+
+id:NimbusCloud a dpv:ThirdParty ; rdfs:label "Nimbus Cloud"@en ; gov:riskTier gov:Low .
+id:PixelAds a dpv:ThirdParty ; rdfs:label "Pixel Ads"@en ; gov:riskTier gov:High .
+id:QuillAnalytics a dpv:ThirdParty ; rdfs:label "Quill Analytics"@en ; gov:riskTier gov:Medium .
+
+# ---------- Systems (note: no rdf:type; domain/range will type them) ----------
+id:AlderShop    gov:hosts id:AlderCustomers .
+id:AlderCRM     gov:hosts id:AlderClickstream ; gov:hostedBy id:NimbusCloud .
+id:BirchEHR     gov:hosts id:BirchPatientRecords ; gov:hostedBy id:NimbusCloud .
+id:BirchBilling gov:hosts id:BirchInvoices .
+id:CedarCore    gov:hosts id:CedarAccounts ; gov:hostedBy id:CedarBank .   # self-hosted
+id:CedarFraud   gov:hosts id:CedarTransactions .
+
+# ---------- Data assets ----------
+id:AlderCustomers gov:containsData pd:EmailAddress , pd:PhysicalAddress , pd:PaymentCardNumber ;
+    dpv:hasPurpose dpv:SellProductsToDataSubject .
+id:AlderClickstream gov:containsData pd:BrowsingBehaviour , pd:EmailAddress ;
+    dpv:hasPurpose dpv:Marketing , dpv:SellDataToThirdParties ;
+    gov:governedBy id:Retention90d .
+id:BirchPatientRecords gov:containsData pd:HealthRecord , pd:PhysicalAddress ;
+    dpv:hasPurpose gov:PatientCare ;
+    gov:governedBy id:Retention7y .
+id:BirchInvoices gov:containsData pd:PaymentCardNumber ;
+    dpv:hasPurpose dpv:PaymentManagement .
+id:CedarAccounts gov:containsData pd:PaymentCardNumber , pd:PhysicalAddress ;
+    dpv:hasPurpose dpv:PaymentManagement ;
+    gov:governedBy id:Retention7y .
+id:CedarTransactions gov:containsData pd:PaymentCardNumber , pd:Location ;
+    dpv:hasPurpose dpv:FraudPreventionAndDetection .
+
+# ---------- Policies ----------
+id:Retention90d a gov:Policy ; rdfs:label "Retain 90 days"@en ; gov:retentionDays 90 .
+id:Retention7y  a gov:Policy ; rdfs:label "Retain 7 years"@en ; gov:retentionDays 2555 .

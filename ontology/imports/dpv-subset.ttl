@@ -1,0 +1,285 @@
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix dpv: <https://w3id.org/dpv/owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pd: <https://w3id.org/dpv/pd/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+dpv:Data a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Data"@en ;
+    skos:definition "A broad concept representing 'data' or 'information'"@en .
+
+dpv:EnforceSecurity a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Enforce Security"@en ;
+    rdfs:subClassOf dpv:Purpose ;
+    skos:definition "Purposes associated with ensuring and enforcing security for data, personnel, or other related matters"@en .
+
+dpv:Entity a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Entity"@en ;
+    skos:definition "A human or non-human 'thing' that constitutes as an entity"@en .
+
+dpv:FraudPreventionAndDetection a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Fraud Prevention and Detection"@en ;
+    rdfs:subClassOf dpv:MisusePreventionAndDetection ;
+    skos:definition "Purposes associated with fraud detection, prevention, and mitigation"@en .
+
+dpv:LegalEntity a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Legal Entity"@en ;
+    rdfs:subClassOf dpv:Entity ;
+    skos:definition "A human or non-human 'thing' that constitutes as an entity and which is recognised and defined in law"@en .
+
+dpv:Location a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Location"@en ;
+    skos:definition "A location is a position, site, or area where something is located"@en .
+
+dpv:Marketing a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Marketing"@en ;
+    rdfs:subClassOf dpv:Purpose ;
+    skos:definition "Purposes associated with conducting marketing in relation to organisation or products or services e.g. promoting, selling, and distributing"@en .
+
+dpv:MisusePreventionAndDetection a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Misuse, Prevention and Detection"@en ;
+    rdfs:subClassOf dpv:EnforceSecurity ;
+    skos:definition "Prevention and Detection of Misuse or Abuse of services"@en .
+
+dpv:Organisation a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Organisation"@en ;
+    rdfs:subClassOf dpv:LegalEntity ;
+    skos:definition "A general term reflecting a company or a business or a group acting as a unit"@en .
+
+dpv:PaymentManagement a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Payment Management"@en ;
+    rdfs:subClassOf dpv:ServiceManagement ;
+    skos:definition "Purposes associated with processing and managing payment in relation to service, including invoicing and records"@en .
+
+dpv:PersonalData a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Personal Data"@en ;
+    rdfs:subClassOf dpv:Data ;
+    skos:definition "Data directly or indirectly associated or related to an individual"@en .
+
+dpv:Purpose a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Purpose"@en ;
+    skos:definition "Purpose or (broader) Goal associated with data or technology"@en .
+
+dpv:SellDataToThirdParties a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Sell Data to Third Parties"@en ;
+    rdfs:subClassOf dpv:SellProducts ;
+    skos:definition "Purposes associated with selling or sharing data or information to third parties"@en .
+
+dpv:SellProducts a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Sell Products"@en ;
+    rdfs:subClassOf dpv:ServiceProvision ;
+    skos:definition "Purposes associated with selling products or services"@en .
+
+dpv:SellProductsToDataSubject a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Sell Products to Data Subject"@en ;
+    rdfs:subClassOf dpv:SellProducts ;
+    skos:definition "Purposes associated with selling products or services to the user, consumer, or data subjects"@en .
+
+dpv:SensitiveData a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Sensitive Data"@en ;
+    rdfs:subClassOf dpv:Data ;
+    skos:definition "Data deemed sensitive"@en .
+
+dpv:SensitivePersonalData a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Sensitive Personal Data"@en ;
+    rdfs:subClassOf dpv:PersonalData,
+        dpv:SensitiveData ;
+    skos:definition "Personal data that is considered 'sensitive' in terms of privacy and/or impact, and therefore requires additional considerations and/or protection"@en .
+
+dpv:ServiceManagement a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Service Management"@en ;
+    rdfs:subClassOf dpv:Purpose ;
+    skos:definition "Purposes associated with the management of services or products"@en .
+
+dpv:ServiceProvision a rdfs:Class,
+        owl:Class,
+        dpv:Purpose ;
+    rdfs:label "Service Provision"@en ;
+    rdfs:subClassOf dpv:ServiceManagement ;
+    skos:definition "Purposes associated with providing service or product or activities"@en .
+
+dpv:SpecialCategoryPersonalData a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Special Category Personal Data"@en ;
+    rdfs:subClassOf dpv:SensitivePersonalData ;
+    skos:definition "Sensitive Personal Data whose use requires specific additional legal permission or justification"@en .
+
+dpv:ThirdParty a rdfs:Class,
+        owl:Class ;
+    rdfs:label "Third Party"@en ;
+    rdfs:subClassOf dpv:LegalEntity ;
+    skos:definition "A ‘third party’ means any natural or legal person other than - the entities directly involved or operating under those directly involved in a process"@en .
+
+pd:AccountIdentifier a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Account Identifier"@en ;
+    rdfs:subClassOf pd:FinancialAccount ;
+    skos:definition "Information about financial account identifier"@en .
+
+pd:Behavioural a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Behavioural"@en ;
+    rdfs:subClassOf pd:External ;
+    skos:definition "Information about behaviour or activity"@en .
+
+pd:BrowsingBehaviour a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Browsing Behaviour"@en ;
+    rdfs:subClassOf pd:Behavioural ;
+    skos:definition "Information about browsing behaviour"@en .
+
+pd:Contact a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Contact"@en ;
+    rdfs:subClassOf pd:Tracking ;
+    skos:definition "Information about contacts or used for contacting e.g. email address or phone number"@en .
+
+pd:EmailAddress a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Email Address"@en ;
+    rdfs:subClassOf pd:Contact ;
+    skos:definition "Information about email address"@en .
+
+pd:External a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "External"@en ;
+    rdfs:subClassOf dpv:PersonalData ;
+    skos:definition "Information about external characteristics that can be observed"@en .
+
+pd:Financial a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Financial"@en ;
+    rdfs:subClassOf dpv:PersonalData ;
+    skos:definition "Information about finance including monetary characteristics and transactions"@en .
+
+pd:FinancialAccount a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Financial Account"@en ;
+    rdfs:subClassOf pd:Financial ;
+    skos:definition "Information about financial accounts"@en .
+
+pd:HealthRecord a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData,
+        dpv:SpecialCategoryPersonalData ;
+    rdfs:label "Health Record"@en ;
+    rdfs:subClassOf pd:MedicalHealth ;
+    skos:definition "Information about health record"@en .
+
+pd:Location a rdfs:Class,
+        owl:Class,
+        dpv:Location,
+        dpv:PersonalData ;
+    rdfs:label "Location"@en ;
+    rdfs:subClassOf pd:Tracking ;
+    skos:definition "Information about location"@en .
+
+pd:MedicalHealth a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData,
+        dpv:SpecialCategoryPersonalData ;
+    rdfs:label "Medical Health"@en ;
+    rdfs:subClassOf dpv:SpecialCategoryPersonalData,
+        pd:External ;
+    skos:definition "Information about health, medical conditions or health care"@en .
+
+pd:PaymentCard a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Payment Card"@en ;
+    rdfs:subClassOf pd:FinancialAccount ;
+    skos:definition "Information about payment card such as credit and debit cards"@en .
+
+pd:PaymentCardNumber a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Payment Card Number"@en ;
+    rdfs:subClassOf pd:AccountIdentifier,
+        pd:PaymentCard ;
+    skos:definition "Information about payment card number"@en .
+
+pd:PhysicalAddress a rdfs:Class,
+        owl:Class,
+        dpv:Location,
+        dpv:PersonalData ;
+    rdfs:label "Physical Address"@en ;
+    rdfs:subClassOf pd:Contact,
+        pd:Location ;
+    skos:definition "Information about physical address"@en .
+
+pd:Tracking a rdfs:Class,
+        owl:Class,
+        dpv:PersonalData ;
+    rdfs:label "Tracking"@en ;
+    rdfs:subClassOf dpv:PersonalData ;
+    skos:definition "Information used to track an individual or group e.g. location or email"@en .
+
+<https://example.org/kg/imports/dpv-subset> a owl:Ontology ;
+    dct:license <https://www.w3.org/copyright/document-license-2023/> ;
+    dct:source "W3C Data Privacy Vocabulary (DPV) 2.3, OWL serialization: https://w3id.org/dpv/owl and https://w3id.org/dpv/pd/owl" ;
+    rdfs:comment "MIREOT-style extract generated by labs/02_owl/build_imports.py. Do not edit by hand; edit the seed list and regenerate." .
+
+dpv:hasPersonalData a rdf:Property,
+        owl:ObjectProperty ;
+    rdfs:label "has personal data"@en ;
+    rdfs:subPropertyOf dpv:hasData ;
+    skos:definition "Indicates association with Personal Data"@en .
+
+dpv:hasPurpose a rdf:Property,
+        owl:ObjectProperty ;
+    rdfs:label "has purpose"@en ;
+    skos:definition "Indicates association with Purpose"@en .
+
+dpv:hasRecipient a rdf:Property,
+        owl:ObjectProperty ;
+    rdfs:label "has recipient"@en ;
+    rdfs:subPropertyOf dpv:hasEntity ;
+    skos:definition "Indicates Recipient of Data"@en .
+
+dpv:hasData a rdf:Property,
+        owl:ObjectProperty ;
+    rdfs:label "has data"@en ;
+    skos:definition "Indicates associated with Data (may or may not be personal)"@en .
+
+dpv:hasEntity a rdf:Property,
+        owl:ObjectProperty ;
+    rdfs:label "has entity"@en ;
+    skos:definition "Indicates inclusion or applicability of an entity to some concept"@en .
+

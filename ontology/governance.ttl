@@ -1,0 +1,187 @@
+# Data governance ontology (sandbox).
+#
+# Design method: competency questions first (labs/02_owl/competency_questions.md),
+# reuse before inventing (DPV for personal data, purposes and roles; DCAT for
+# datasets), extend by subclassing instead of editing reused terms, and keep
+# reused terms in separate import modules (ontology/imports/).
+#
+# Expressivity stays close to OWL 2 RL on purpose, so a rule reasoner (owlrl)
+# and a DL reasoner (HermiT in Protégé) agree on the instance answers. The one
+# deliberate exception is "every data asset is governed by some policy": an
+# existential in a superclass is outside RL, and it is there to show the open
+# world assumption (see labs/02_owl/reason.py, demo 5).
+
+@prefix gov:  <https://example.org/kg/gov#> .
+@prefix dpv:  <https://w3id.org/dpv/owl#> .
+@prefix pd:   <https://w3id.org/dpv/pd/owl#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+<https://example.org/kg/gov> a owl:Ontology ;
+    rdfs:label "Data governance ontology (sandbox)"@en ;
+    owl:versionInfo "0.1.0" ;
+    dct:license <https://opensource.org/license/mit> ;
+    owl:imports <https://example.org/kg/imports/dpv-subset> ,
+                <https://example.org/kg/imports/dcat-subset> .
+
+#################################################################
+# Core classes
+#################################################################
+
+gov:Organization a owl:Class ;
+    rdfs:subClassOf dpv:Organisation ;
+    rdfs:label "Organization"@en ;
+    skos:definition "An organization that operates systems and controls data."@en .
+
+gov:System a owl:Class ;
+    rdfs:label "System"@en ;
+    skos:definition "An application or platform that stores or processes data assets."@en .
+
+gov:DataAsset a owl:Class ;
+    rdfs:subClassOf dcat:Dataset ;
+    rdfs:subClassOf [ a owl:Restriction ;           # every asset is governed by some policy
+                      owl:onProperty gov:governedBy ;
+                      owl:someValuesFrom gov:Policy ] ;
+    rdfs:label "Data asset"@en ;
+    skos:definition "A dataset held in a system: a table, a bucket, an index."@en .
+
+gov:Policy a owl:Class ;
+    rdfs:label "Policy"@en ;
+    skos:definition "A data handling policy, such as a retention rule."@en .
+
+gov:RiskTier a owl:Class ;
+    owl:oneOf ( gov:Low gov:Medium gov:High ) ;     # a closed enumeration
+    rdfs:label "Risk tier"@en .
+
+gov:Low a gov:RiskTier ; rdfs:label "low"@en .
+gov:Medium a gov:RiskTier ; rdfs:label "medium"@en .
+gov:High a gov:RiskTier ; rdfs:label "high"@en .
+[] a owl:AllDifferent ; owl:distinctMembers ( gov:Low gov:Medium gov:High ) .
+
+# Nothing can be both a system and an organization, a dataset, a policy, ...
+[] a owl:AllDisjointClasses ;
+   owl:members ( gov:System gov:DataAsset gov:Policy gov:RiskTier
+                 dpv:LegalEntity dpv:PersonalData dpv:Purpose ) .
+
+#################################################################
+# Extending DPV (subclass, never edit the reused term)
+#################################################################
+
+# DPV does not mark payment card numbers as sensitive. Our policy does
+# (PCI DSS), so we say it in our own namespace.
+gov:RegulatedFinancialData a owl:Class ;
+    rdfs:subClassOf dpv:SensitivePersonalData ;
+    rdfs:label "Regulated financial data"@en ;
+    skos:definition "Financial personal data under a regulatory regime such as PCI DSS."@en .
+pd:PaymentCardNumber a gov:RegulatedFinancialData .
+
+# DPV has no purpose for treating patients; add one under ServiceProvision.
+# Like DPV, the purpose is both a class and an individual (OWL 2 punning).
+gov:PatientCare a owl:Class , dpv:Purpose ;
+    rdfs:subClassOf dpv:ServiceProvision ;
+    rdfs:label "Patient care"@en .
+
+#################################################################
+# Object properties
+#################################################################
+
+gov:operates a owl:ObjectProperty ;
+    rdfs:domain gov:Organization ; rdfs:range gov:System ;
+    owl:inverseOf gov:operatedBy ;
+    rdfs:label "operates"@en .
+
+gov:operatedBy a owl:ObjectProperty , owl:FunctionalProperty ;   # at most one operator
+    rdfs:label "operated by"@en .
+
+gov:hosts a owl:ObjectProperty ;
+    rdfs:domain gov:System ; rdfs:range gov:DataAsset ;
+    owl:inverseOf gov:storedIn ;
+    rdfs:label "hosts"@en .
+
+gov:storedIn a owl:ObjectProperty ; rdfs:label "stored in"@en .
+
+gov:containsData a owl:ObjectProperty ;
+    rdfs:subPropertyOf dpv:hasPersonalData ;
+    rdfs:domain gov:DataAsset ; rdfs:range dpv:PersonalData ;
+    rdfs:label "contains data"@en .
+
+# A system processes whatever its data assets contain: hosts ∘ containsData.
+gov:processes a owl:ObjectProperty ;
+    rdfs:subPropertyOf dpv:hasPersonalData ;
+    owl:propertyChainAxiom ( gov:hosts gov:containsData ) ;
+    rdfs:domain gov:System ; rdfs:range dpv:PersonalData ;
+    rdfs:label "processes"@en .
+
+gov:hostedBy a owl:ObjectProperty ;
+    rdfs:domain gov:System ; rdfs:range dpv:LegalEntity ;
+    rdfs:label "hosted by"@en ;
+    skos:definition "The legal entity that runs the infrastructure of a system."@en .
+
+gov:sharesDataWith a owl:ObjectProperty ;
+    rdfs:subPropertyOf dpv:hasRecipient ;
+    rdfs:domain gov:Organization ; rdfs:range dpv:ThirdParty ;
+    rdfs:label "shares data with"@en .
+
+gov:governedBy a owl:ObjectProperty ;
+    rdfs:domain gov:DataAsset ; rdfs:range gov:Policy ;
+    rdfs:label "governed by"@en .
+
+gov:riskTier a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain dpv:LegalEntity ; rdfs:range gov:RiskTier ;
+    rdfs:label "risk tier"@en .
+
+# dpv:hasPurpose is reused as is, on data assets.
+
+#################################################################
+# Datatype properties
+#################################################################
+
+gov:retentionDays a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain gov:Policy ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "retention (days)"@en .
+
+#################################################################
+# Defined classes: membership is inferred, never asserted
+#################################################################
+
+gov:SensitiveDataAsset a owl:Class ;
+    rdfs:label "Sensitive data asset"@en ;
+    owl:equivalentClass [ owl:intersectionOf ( gov:DataAsset
+        [ a owl:Restriction ; owl:onProperty gov:containsData ;
+          owl:someValuesFrom dpv:SensitivePersonalData ] ) ] .
+
+gov:SensitiveSystem a owl:Class ;
+    rdfs:label "Sensitive system"@en ;
+    owl:equivalentClass [ owl:intersectionOf ( gov:System
+        [ a owl:Restriction ; owl:onProperty gov:processes ;
+          owl:someValuesFrom dpv:SensitivePersonalData ] ) ] .
+
+gov:ExternallyHostedSystem a owl:Class ;
+    rdfs:label "Externally hosted system"@en ;
+    owl:equivalentClass [ owl:intersectionOf ( gov:System
+        [ a owl:Restriction ; owl:onProperty gov:hostedBy ;
+          owl:someValuesFrom dpv:ThirdParty ] ) ] .
+
+# The useful inference: sensitive data running on someone else's infrastructure.
+gov:SensitiveDataAtThirdParty a owl:Class ;
+    rdfs:label "Sensitive data at a third party"@en ;
+    owl:equivalentClass [ owl:intersectionOf ( gov:SensitiveSystem gov:ExternallyHostedSystem ) ] .
+
+gov:HighRiskRecipient a owl:Class ;
+    rdfs:label "High-risk recipient"@en ;
+    owl:equivalentClass [ owl:intersectionOf ( dpv:ThirdParty
+        [ a owl:Restriction ; owl:onProperty gov:riskTier ; owl:hasValue gov:High ] ) ] .
+
+# An organization running a system whose data is used to sell data to third parties.
+gov:DataSeller a owl:Class ;
+    rdfs:label "Data seller"@en ;
+    owl:equivalentClass [ owl:intersectionOf ( gov:Organization
+        [ a owl:Restriction ; owl:onProperty gov:operates ;
+          owl:someValuesFrom [ a owl:Restriction ; owl:onProperty gov:hosts ;
+              owl:someValuesFrom [ a owl:Restriction ; owl:onProperty dpv:hasPurpose ;
+                  owl:hasValue dpv:SellDataToThirdParties ] ] ] ) ] .

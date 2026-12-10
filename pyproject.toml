@@ -5,5 +5,7 @@ description = "Hands-on knowledge graph sandbox: RDF/OWL, SHACL, SPARQL, Neo4j, 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "owlready2>=0.51",
+    "owlrl>=7.6.2",
     "rdflib>=7.6.0",
 ]
